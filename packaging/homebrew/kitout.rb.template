@@ -1,7 +1,6 @@
 class Kitout < Formula
   desc "Declarative setup tool for fresh Macs"
   homepage "https://github.com/vwall/kitout"
-  version "2.8.0"
   license "MIT"
 
   on_macos do

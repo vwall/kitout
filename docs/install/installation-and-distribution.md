@@ -179,8 +179,8 @@ git push origin vX.Y.Z
 After the GitHub release is created, update the tap formula from
 `packaging/homebrew/kitout.rb.template` with the generated checksums from
 `kitout_X.Y.Z_checksums.txt`, then publish it to
-`github.com/vwall/homebrew-kitout`. For each new release, update the template
-version and asset URLs to the new `vX.Y.Z` artifacts before filling the checksum
+`github.com/vwall/homebrew-kitout`. Homebrew derives the version from the asset
+URLs. Update both URLs to the new `vX.Y.Z` artifacts before filling the checksum
 placeholders from the published tarballs.
 
 ## Versioning
