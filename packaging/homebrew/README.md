@@ -16,8 +16,8 @@ Homebrew maps `brew tap vwall/kitout` to `github.com/vwall/homebrew-kitout`.
 1. Tag and publish the next `vX.Y.Z` release from the main repository.
 2. Download or inspect `kitout_X.Y.Z_checksums.txt` from the GitHub release.
 3. Copy `kitout.rb.template` to `github.com/vwall/homebrew-kitout` as `Formula/kitout.rb`.
-4. Update the template version and asset URLs to `vX.Y.Z` if they still point
-   at an older release.
+4. Check that both asset URLs use the new tag and archive names. Homebrew
+   derives the version from the URLs.
 5. Replace `ARM64_SHA256_FROM_RELEASE` and `AMD64_SHA256_FROM_RELEASE` with the matching checksums from the release assets.
 6. Run:
 
