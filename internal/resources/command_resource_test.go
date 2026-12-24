@@ -186,26 +186,37 @@ func TestBrewPackageStatusSatisfiedWhenFormulaIsInstalled(t *testing.T) {
 	})
 }
 
-func TestBrewPackageStatusSatisfiedWhenOutdatedCheckExitsOneWithNoOutput(t *testing.T) {
-	runner := &fakeRunner{responses: []fakeResponse{
-		{result: commandResult("brew", []string{"list", "--formula", "git"}, 0)},
-		{
-			result: commandResult("brew", []string{"outdated", "--formula", "--quiet"}, 1),
-			err:    commandError("brew", []string{"outdated", "--formula", "--quiet"}, 1),
-		},
-	}}
-	resource := NewBrewPackage("git", runner)
-
-	result, err := resource.Status(context.Background())
-	if err != nil {
-		t.Fatalf("Status returned error: %v", err)
+func TestHomebrewBatchChecksReportExitOne(t *testing.T) {
+	for _, test := range []struct {
+		kind string
+		brew config.Brew
+		code string
+	}{
+		{"--formula", config.Brew{Packages: []string{"example"}}, HomebrewFormulaUpdateCheckFailedAdvisory},
+		{"--cask", config.Brew{Casks: []string{"example"}}, HomebrewCaskUpdateCheckFailedAdvisory},
+	} {
+		cfg := config.Config{Version: config.CurrentVersion, Brew: test.brew}
+		t.Run(test.kind+"/list", func(t *testing.T) {
+			runner := &fakeRunner{responses: []fakeResponse{
+				{err: commandError("brew", []string{"list", test.kind, "--quiet"}, 1)},
+			}}
+			plan := engine.NewPlanner().Build(t.Context(), Build(cfg, runner))
+			if plan.Summary.Failed != 1 || plan.HasChanges() {
+				t.Fatalf("failed inventory should block installation, got %+v", plan.Items)
+			}
+		})
+		t.Run(test.kind+"/outdated", func(t *testing.T) {
+			runner := &fakeRunner{responses: []fakeResponse{
+				{result: resultWithStdout("brew", []string{"list", test.kind, "--quiet"}, "example\n")},
+				{err: commandError("brew", []string{"outdated", test.kind, "--quiet"}, 1)},
+			}}
+			plan := engine.NewPlanner().Build(t.Context(), Build(cfg, runner))
+			item := plan.Items[0]
+			if item.State != engine.StateSatisfied || len(item.Advisories) != 1 || item.Advisories[0].Code != test.code {
+				t.Fatalf("expected installed package with update check warning, got %+v", item)
+			}
+		})
 	}
-
-	expectStatus(t, result, resource.ID(), brewType, engine.StateSatisfied, "formula is installed")
-	expectCalls(t, runner.calls, []commandCall{
-		{name: "brew", args: []string{"list", "--formula", "git"}},
-		{name: "brew", args: []string{"outdated", "--formula", "--quiet"}},
-	})
 }
 
 func TestBrewPackageStatusAdvisesWhenFormulaIsOutdated(t *testing.T) {
@@ -837,6 +848,24 @@ func TestCaskDryRunBatchesInstalledCheckForBuiltResources(t *testing.T) {
 	expectCalls(t, runner.calls, []commandCall{
 		{name: "brew", args: []string{"list", "--cask", "--quiet"}},
 		{name: "brew", args: []string{"outdated", "--cask", "--quiet"}},
+	})
+}
+
+func TestCaskDryRunChecksFullyQualifiedNameDirectly(t *testing.T) {
+	const name = "owner/tap/example"
+	runner := &fakeRunner{responses: []fakeResponse{
+		{},
+		{result: resultWithStdout("brew", nil, "example\n"), err: commandError("brew", nil, 1)},
+	}}
+	cfg := config.Config{Version: config.CurrentVersion, Brew: config.Brew{Casks: []string{name}}}
+	plan := engine.NewPlanner().Build(t.Context(), Build(cfg, runner))
+	if plan.Summary.Satisfied != 1 {
+		t.Fatalf("expected installed cask, got %+v", plan.Items)
+	}
+	expectAdvisory(t, plan.Items[0].Advisories, HomebrewCaskOutdatedAdvisory, "cask update available for "+name, "brew upgrade --cask "+name)
+	expectCalls(t, runner.calls, []commandCall{
+		{name: "brew", args: []string{"list", "--cask", name}},
+		{name: "brew", args: []string{"outdated", "--cask", "--quiet", name}},
 	})
 }
 

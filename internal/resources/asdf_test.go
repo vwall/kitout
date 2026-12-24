@@ -344,6 +344,21 @@ func TestASDFToolVersionsApplyCreatesMissingFile(t *testing.T) {
 	}
 }
 
+func TestASDFToolVersionsUpdatesFirstEntryAndPreservesFallbacksAndComments(t *testing.T) {
+	path := writeToolVersions(t, "ruby 3.2.0 system  # local default\nruby 3.1.0\n")
+	resource := NewASDFToolVersions(path, map[string]string{"ruby": "3.3.6"})
+	if _, err := resource.Apply(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	want := "ruby 3.3.6 system  # local default\nruby 3.1.0\n"
+	if data, err := os.ReadFile(path); err != nil || string(data) != want {
+		t.Fatalf("updated .tool-versions = %q, %v, want %q", data, err, want)
+	}
+	if result, err := resource.Apply(t.Context()); err != nil || result.Changed {
+		t.Fatalf("second apply should be a no-op, got %+v, %v", result, err)
+	}
+}
+
 func TestASDFToolVersionsApplyRejectsMissingFileWithSymlinkAncestor(t *testing.T) {
 	dir := t.TempDir()
 	linkedAncestor := filepath.Join(dir, "linked")

@@ -88,9 +88,11 @@ Other install failures include a compact stderr/stdout summary from the failed
 `asdf install` command. For long Ruby build failures, rerun with `--verbose` to
 stream the full compiler and ruby-build output.
 
-`.tool-versions` apply writes only configured tool entries. Unrelated entries
-and comments are preserved. Kitout refuses to write through a symlinked
-`.tool-versions` path or symlinked ancestor directory.
+Set one exact version per tool in `asdf.tool_versions[].tools`. Tool names and
+versions cannot contain whitespace or `#`. Kitout updates the primary version
+on the first matching line and preserves fallback versions, comments, and
+other lines. Kitout refuses to write through a symlinked `.tool-versions`
+path or symlinked ancestor directory.
 
 The first implementation does not:
 

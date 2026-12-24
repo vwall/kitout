@@ -56,10 +56,9 @@ func (resource CaskResource) Status(ctx context.Context) (engine.StatusResult, e
 		advisories := resource.updateAdvisories(ctx)
 		return resource.statusWithAdvisories(engine.StateSatisfied, "cask is installed", advisories), nil
 	}
-	if err == nil || isExitCode(err, 1) {
+	if err == nil {
 		return resource.status(engine.StateMissing, "cask is missing"), nil
 	}
-
 	return resource.status(engine.StateFailed, "could not inspect cask"), err
 }
 
@@ -262,9 +261,8 @@ func (cache *caskOutdatedCache) load(ctx context.Context) {
 	for _, field := range strings.Fields(result.Stdout) {
 		cache.names[field] = struct{}{}
 	}
-	if err != nil && !isExitCode(err, 1) {
-		cache.loadErr = err
-	}
+	// Only a named outdated query uses exit 1 to signal available updates.
+	cache.loadErr = err
 }
 
 type directCaskOutdatedChecker struct {

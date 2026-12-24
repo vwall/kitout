@@ -93,6 +93,9 @@ Default to `replace: false`.
 
 Do not overwrite a real file unless the config explicitly allows it.
 
+Kitout rejects a link whose source and target are the same path. Even with
+`replace: true`, Kitout refuses to remove a file that the source points to.
+
 `kitout apply` also asks for confirmation before replacing an existing symlink
 target unless `--yes` is passed. Creating a missing symlink does not require
 confirmation.

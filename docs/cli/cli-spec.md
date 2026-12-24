@@ -8,6 +8,9 @@ kitout
 
 ## Global flags
 
+Use `kitout --help` for commands and examples or `kitout <command> --help`
+for command flags. Both `-h` and `--help` print to stdout and exit with code 0.
+
 ```txt
 --config PATH       Path to config file (required when both ./kitout.yaml and home config exist)
 --verbose           Show status progress and stream subprocess output during apply or upgrade

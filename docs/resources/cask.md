@@ -45,13 +45,13 @@ outdated. Kitout reports an advisory such as `cask update available for ghostty`
 with a `kitout upgrade cask:ghostty` or manual `brew upgrade --cask ghostty`
 fix, but it does not treat the resource as drift from config.
 
-Failed when Homebrew is unavailable or the command errors unexpectedly.
+Kitout checks each cask list once per plan. It queries tap-qualified names
+such as `owner/repo/cask` individually because the lists can omit the tap
+prefix. Kitout checks each cask again before installing or upgrading it.
 
-Kitout batches Homebrew cask installed and outdated checks for resources built
-from the same config, so `kitout status` and `kitout apply --dry-run` inspect
-each cask list once instead of running one `brew list` and one `brew outdated`
-command per cask. During real apply execution, Kitout uses fresh uncached
-resource checks before mutating so planning state cannot go stale.
+If the installed list fails, Kitout marks the affected checks as failed and
+skips installation. If the update list fails, installed casks stay satisfied
+with a warning in `status`, and `upgrade` reports the failed check.
 
 ## Apply
 

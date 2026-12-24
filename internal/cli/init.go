@@ -97,15 +97,14 @@ func (app application) runInit(args []string, opts globalOptions) int {
 	noAgentsWarning := false
 
 	fs := flag.NewFlagSet("init", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 	fs.BoolVar(&force, "force", false, "Overwrite an existing config file")
 	fs.BoolVar(&agents, "agents", false, "Create or update AGENTS.md with Kitout guidance")
 	fs.BoolVar(&home, "home", false, "Create config at ~/.config/kitout/kitout.yaml")
 	fs.BoolVar(&noAgentsWarning, "no-agents-warning", false, "Stop doctor from warning about a missing AGENTS.md in this repo")
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 	if agents && noAgentsWarning {
 		fmt.Fprintln(stderr, "Use either --agents or --no-agents-warning, not both.")

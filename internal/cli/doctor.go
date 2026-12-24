@@ -65,11 +65,10 @@ const homebrewMetadataStaleAfter = 14 * 24 * time.Hour
 func (app application) runDoctor(args []string, opts globalOptions) int {
 	stdout, stderr := app.stdout, app.stderr
 	fs := flag.NewFlagSet("doctor", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 
 	configPath, err := config.SelectPath(opts.configPath)

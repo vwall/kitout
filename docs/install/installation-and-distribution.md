@@ -2,7 +2,7 @@
 
 ## Development install
 
-During development:
+Source builds require Go 1.27.5 or later.
 
 ```sh
 go install ./cmd/kitout
@@ -207,6 +207,7 @@ Example:
 2.5.0 targeted Homebrew upgrades
 2.6.0 reliable interruption handling
 2.7.0 grouped symlink target prefixes
+2.8.0 safer file handling and faster setup checks
 ```
 
 ## Build metadata

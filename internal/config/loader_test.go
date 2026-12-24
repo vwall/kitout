@@ -353,7 +353,8 @@ symlinks:
 
 func TestLoadFileResolvesRelativeSymlinkGroupRootsFromConfigDirectory(t *testing.T) {
 	configDir := t.TempDir()
-	configPath := writeConfigFileInDir(t, configDir, `version: 1
+	t.Chdir(configDir)
+	writeConfigFileInDir(t, configDir, `version: 1
 
 symlink_groups:
   - source_root: dotfiles/home
@@ -365,7 +366,7 @@ symlink_groups:
       - config/ghostty
 `)
 
-	loaded, err := LoadFile(configPath)
+	loaded, err := LoadFile("./kitout.yaml")
 	if err != nil {
 		t.Fatalf("LoadFile returned error: %v", err)
 	}
@@ -619,7 +620,15 @@ func TestLoadFileRejectsConflictingNormalizedTargetOwners(t *testing.T) {
 			})
 		}
 	}
-	_, err := LoadFile(writeConfigFile(t, "version: 1\n"+writers[1].yaml+"symlink_groups:\n  - source_root: ./source\n    target_root: .\n    paths: [target]\n"))
+	dir := t.TempDir()
+	t.Chdir(dir)
+	t.Setenv("HOME", dir)
+	writeConfigFileInDir(t, dir, "version: 1\n"+writers[1].yaml+`symlink_groups:
+  - source_root: ./source
+    target_root: "~"
+    paths: [target]
+`)
+	_, err := LoadFile("./kitout.yaml")
 	if err == nil || !strings.Contains(err.Error(), "symlink_groups[0].paths[0] conflicts with copies[0].target") {
 		t.Fatalf("LoadFile error = %v, want expanded group target conflict", err)
 	}

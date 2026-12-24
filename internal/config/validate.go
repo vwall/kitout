@@ -109,12 +109,18 @@ func validate(cfg Config, opts validationOptions) error {
 		}
 		for tool, version := range item.Tools {
 			field := fmt.Sprintf("asdf.tool_versions[%d].tools[%s]", i, tool)
-			errs.requireString(field, version)
 			if strings.TrimSpace(tool) == "" {
 				errs.add(fmt.Sprintf("asdf.tool_versions[%d].tools", i), "must not include an empty tool name")
+			} else if !validToolVersionsField(tool) {
+				errs.add(field, "tool name must not contain whitespace or #")
 			}
-			if strings.TrimSpace(version) == "latest" {
+			switch {
+			case strings.TrimSpace(version) == "":
+				errs.add(field, "is required")
+			case strings.TrimSpace(version) == "latest":
 				errs.add(field, "must be an exact version, not latest")
+			case !validToolVersionsField(version):
+				errs.add(field, "must be one version without whitespace or #")
 			}
 		}
 	}
@@ -462,6 +468,10 @@ func shellNameKeys(commands []ShellCommand) []duplicateKey {
 		})
 	}
 	return keys
+}
+
+func validToolVersionsField(value string) bool {
+	return !strings.Contains(value, "#") && strings.IndexFunc(value, unicode.IsSpace) < 0
 }
 
 func validMacOSDefaultType(value string) bool {

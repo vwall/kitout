@@ -22,12 +22,11 @@ func (app application) runApply(args []string, opts globalOptions) int {
 	stdin, stdout, stderr := app.stdin, app.stdout, app.stderr
 	var applyOpts applyOptions
 	fs := flag.NewFlagSet("apply", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 	fs.BoolVar(&applyOpts.dryRun, "dry-run", applyOpts.dryRun, "Show planned changes without applying them")
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 	if fs.NArg() > 0 {
 		message := fmt.Sprintf("apply does not accept positional arguments: %s", quoteList(fs.Args()))

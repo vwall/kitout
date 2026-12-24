@@ -24,11 +24,10 @@ type agentExplainReport struct {
 func (app application) runExplain(args []string, opts globalOptions) int {
 	stdout, stderr := app.stdout, app.stderr
 	fs := flag.NewFlagSet("explain", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 	if fs.NArg() != 1 {
 		if opts.json {

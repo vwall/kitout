@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 
 	"github.com/vwall/kitout/internal/engine"
 )
@@ -48,6 +49,22 @@ func (resource SymlinkResource) Status(ctx context.Context) (engine.StatusResult
 	if err != nil {
 		return resource.status(engine.StateFailed, "could not inspect symlink target"), err
 	}
+	// Different spellings or symlinked parent directories can name the same
+	// file. Compare the target entry itself, never its referent.
+	if resource.replace {
+		statSource := os.Lstat
+		if info.Mode()&os.ModeSymlink == 0 {
+			// The source could itself be a link to the file we'd remove.
+			statSource = os.Stat
+		}
+		source, err := statSource(resource.source)
+		if err != nil && !errors.Is(err, os.ErrNotExist) {
+			return resource.status(engine.StateFailed, "could not inspect symlink source"), err
+		}
+		if os.SameFile(info, source) {
+			return resource.status(engine.StateFailed, "symlink source and target are the same file"), nil
+		}
+	}
 	if info.Mode()&os.ModeSymlink == 0 {
 		if resource.replace {
 			return resource.status(engine.StateChanged, "target exists and is not a symlink"), nil
@@ -59,11 +76,40 @@ func (resource SymlinkResource) Status(ctx context.Context) (engine.StatusResult
 	if err != nil {
 		return resource.status(engine.StateFailed, "could not read symlink"), err
 	}
-	if currentSource != resource.source {
+	matches, err := resource.matchesSource(currentSource)
+	if err != nil {
+		return resource.status(engine.StateFailed, "could not resolve relative symlink"), err
+	}
+	if !matches {
 		return resource.status(engine.StateChanged, "symlink points elsewhere"), nil
 	}
 
 	return resource.status(engine.StateSatisfied, "symlink is correct"), nil
+}
+
+func (resource SymlinkResource) matchesSource(link string) (bool, error) {
+	if link == resource.source {
+		return true, nil
+	}
+	if filepath.IsAbs(link) || filepath.Join(filepath.Dir(resource.target), link) != resource.source {
+		return false, nil
+	}
+
+	// Join cleans away ".." even if an intermediate directory is missing
+	// or a symlink. Check where the filesystem actually takes the link.
+	source, sourceErr := os.Stat(resource.source)
+	if sourceErr != nil && !errors.Is(sourceErr, os.ErrNotExist) {
+		return false, sourceErr
+	}
+	target, err := os.Stat(resource.target)
+	if errors.Is(err, os.ErrNotExist) {
+		// A link to a source that has yet to be created is allowed.
+		return errors.Is(sourceErr, os.ErrNotExist), nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return os.SameFile(source, target), nil
 }
 
 func (resource SymlinkResource) Apply(ctx context.Context) (engine.ApplyResult, error) {
@@ -107,6 +153,9 @@ func (resource SymlinkResource) validate() error {
 	}
 	if resource.target == "" {
 		return errors.New("symlink target is required")
+	}
+	if filepath.Clean(resource.source) == filepath.Clean(resource.target) {
+		return errors.New("symlink source and target must differ")
 	}
 	return nil
 }

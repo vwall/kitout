@@ -12,11 +12,10 @@ import (
 func (app application) runStatus(args []string, opts globalOptions) int {
 	stdout, stderr := app.stdout, app.stderr
 	fs := flag.NewFlagSet("status", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 
 	renderer := newHumanRenderer(stdout, stderr, opts)
