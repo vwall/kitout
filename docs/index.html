@@ -1,706 +1,190 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
-    <title>Kitout | Declarative Mac setup</title>
-    <meta
-      name="description"
-      content="Kitout is a Go CLI for declaring a Mac setup in YAML, checking current state, previewing a plan, and applying only the resources that need work."
-    />
-    <link rel="canonical" href="https://vwall.github.io/kitout/" />
-    <link rel="icon" href="assets/retro-mac-computer.png" />
-    <link rel="stylesheet" href="assets/site.css" />
-  </head>
-  <body>
-    <a class="skip-link" href="#main-content">Skip to main content</a>
-    <header class="site-header" aria-label="Site header">
-      <a class="brand" href="./" aria-label="Kitout home">
-        <span class="brand-mark">Kitout</span>
-        <span class="brand-line">Mac setup as declared state</span>
-      </a>
-      <nav class="site-nav" aria-label="Primary navigation">
-        <a class="nav-install" href="#install">Install</a>
-        <a class="nav-runbook" href="#commands">First run</a>
-        <a class="nav-resources" href="#schema">Resources</a>
-        <details class="nav-more">
-          <summary>More</summary>
-          <div class="nav-menu">
-            <a href="#output">What happens</a>
-            <a href="#agents">Agents</a>
-            <a href="#docs">Docs</a>
-            <a class="nav-menu-github" href="https://github.com/vwall/kitout"
-              >GitHub</a
-            >
-          </div>
-        </details>
-        <a class="nav-strong" href="https://github.com/vwall/kitout"
-          >GitHub</a
-        >
-      </nav>
-    </header>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://vwall.github.io/kitout/">
+  <meta name="description" content="Try Kitout in your browser. Explore YAML for developer tools, runtimes, dotfiles and Codex skills, then preview and replay the CLI on a sample setup.">
+  <title>Kitout | Your setup, in one file.</title>
+  <link rel="icon" href="assets/launchpad/mark.svg">
+  <link rel="preload" as="font" type="font/ttf" crossorigin href="assets/launchpad/onest.ttf">
+  <link rel="stylesheet" href="assets/site.css">
+  <script defer src="assets/launchpad/runs.js"></script>
+  <script defer src="assets/launchpad/app.js"></script>
+</head>
+<body id="top">
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="external" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8c0-1.5 1.5-2.3 2.8-1.6l11.4 7.2a1.85 1.85 0 0 1 0 3.2L8.8 20.8C7.5 21.5 6 20.7 6 19.2z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4.5" d="M7.5 5v14m9-14v14"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3.5 10a8.5 8.5 0 1 1 1 7M3.5 4v6h6"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2.4"/><path d="M15 5V4a1.6 1.6 0 0 0-1.6-1.6h-8A2.4 2.4 0 0 0 3 4.8v9A2.2 2.2 0 0 0 5.2 16H6"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M5 4a2 2 0 0 1 2-2h7l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM13 2v6h6M9 12h6m-6 4h4"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><rect x="2" y="3.5" width="20" height="17" rx="3.2"/><path d="m7 9 3.3 3-3.3 3m6 .2h4"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.11.79-.25.79-.56l-.01-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.29-1.7-1.29-1.7-1.06-.71.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.73 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.11-3.08 0 0 .98-.31 3.19 1.19a11.07 11.07 0 0 1 5.81 0c2.22-1.5 3.19-1.19 3.19-1.19.63 1.6.24 2.79.12 3.08a4.47 4.47 0 0 1 1.19 3.12c0 4.46-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.15l-.02 3.18c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="folder" viewBox="0 0 24 24"><path d="M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM2 10h20"/></symbol>
+    <symbol id="spark" viewBox="0 0 24 24"><path d="M10 4q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9ZM19 2v6m-3-3h6"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="m5 17 7-7 7 7M5 5h14M12 11v10"/></symbol>
+    <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+    <symbol id="log" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h12"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+  </svg>
+  <a class="skip" href="#demo">Skip to interactive demos</a>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="shell">
+    <a class="brand" href="#top"><img src="assets/launchpad/mark.svg" width="36" height="36" alt="">Kitout</a>
+    <nav aria-label="Primary">
+      <a class="wide" href="#demo">Demos</a>
+      <a href="#docs">Docs</a>
+      <a href="https://github.com/vwall/kitout" aria-label="Kitout on GitHub"><svg class="icon" aria-hidden="true"><use href="#github"/></svg><span class="wide">GitHub</span></a>
+      <a class="install-link" href="#install">Install Kitout <svg class="icon" aria-hidden="true"><use href="#down"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1>Your setup, in <span>one file.</span></h1>
+      <p>Kitout sets up your tools, runtimes, repos, and dotfiles from YAML.
+        <br>Preview the changes before you apply them.</p>
+    </section>
 
-    <main id="main-content" tabindex="-1">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-inner">
-          <div class="hero-copy">
-            <h1 id="hero-title">
-              Declare your Mac setup. Apply only what changed.
-            </h1>
-            <p class="hero-text">
-              Kitout checks YAML against the Mac in front of you, shows a
-              readable plan, and applies only the resources that need work.
-            </p>
-            <div class="hero-actions" aria-label="Primary links">
-              <a class="button primary" href="#install">Install Kitout</a>
-              <a class="button secondary" href="#commands">See the first run</a>
-            </div>
-            <div class="hero-command" aria-label="Apply command">
-              <span class="prompt">$</span>
-              <code>kitout apply</code>
-              <button
-                type="button"
-                aria-label="Copy apply command"
-                data-copy-text="kitout apply"
-              >
-                Copy command
-              </button>
-            </div>
-            <p class="hero-note">
-              Status remains read-only. Apply always rechecks current state
-              before changing anything.
-            </p>
+    <section class="shell" id="demo" aria-label="Interactive Kitout demos">
+      <div class="console" id="output" data-mobile="output" hidden>
+        <div class="toolbar" id="schema">
+          <div class="scenarios" role="group" aria-label="Choose a demo">
+            <button data-demo="workstation" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#stack"/></svg>Dev setup</button>
+            <button data-demo="dotfiles" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#folder"/></svg>Dotfiles</button>
+            <button data-demo="skills" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#spark"/></svg>Codex skills</button>
+            <button data-demo="upgrades" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#up"/></svg>Upgrades</button>
           </div>
-          <figure
-            class="kitout-artifact"
-            aria-labelledby="artifact-title"
-            aria-describedby="artifact-caption"
-          >
-            <div class="artifact-shell">
-              <div class="artifact-titlebar">
-                <span id="artifact-title">kitout apply</span>
-                <strong>2 changed · 2 unchanged</strong>
-              </div>
-              <div
-                class="artifact-terminal"
-                aria-label="Apply output excerpt"
-              >
-<pre><code><span class="terminal-line"><span class="term-prompt">$</span> kitout apply</span>
-<span class="terminal-gap"></span>
-<span class="terminal-line">Kitout is planning changes for your Mac setup...</span>
-<span class="terminal-line">Config: ./kitout.yaml</span>
-<span class="terminal-gap artifact-wide"></span>
-<span class="terminal-line artifact-wide"><span class="term-progress">&gt;</span> Inspecting Homebrew packages...</span>
-<span class="terminal-line artifact-wide"><span class="term-progress">&gt;</span> Checking directory: ~/.config...</span>
-<span class="terminal-gap"></span>
-<span class="terminal-line">Applying changes:</span>
-<span class="terminal-line artifact-wide"><span class="term-progress">&gt;</span> Installing formula gh...</span>
-<span class="terminal-line artifact-wide"><span class="term-progress">&gt;</span> Cloning repository ~/code/example...</span>
-<span class="terminal-gap"></span>
-<span class="terminal-line"><span class="term-ok">✓ done</span> brew: gh <span class="artifact-wide">— installed formula</span></span>
-<span class="terminal-line"><span class="term-ok">✓ done</span> repo: ~/code/example <span class="artifact-wide">— cloned repository</span></span>
-<span class="terminal-line"><span class="term-ok">✓ ok</span> directory: ~/.config <span class="artifact-wide">— directory exists</span></span>
-<span class="terminal-line artifact-wide"><span class="term-ok">✓ ok</span> cask: ghostty — cask is installed</span>
-<span class="terminal-gap"></span>
-<span class="terminal-line">Summary: <span class="term-ok">2 changed, 2 unchanged</span></span></code></pre>
-              </div>
-              <div class="artifact-footer">
-                <span>current state checked</span>
-                <span>needed changes applied</span>
+          <div class="controls">
+            <button id="switch" class="mobile"><svg class="icon" aria-hidden="true"><use href="#file"/></svg><span>YAML</span></button>
+            <button id="mobile-customize" class="mobile" aria-expanded="false" aria-controls="options"><svg class="icon" aria-hidden="true"><use href="#tune"/></svg><span>Customize</span></button>
+            <button class="square" id="reset" aria-label="Reset current demo" title="Reset current demo"><svg class="icon" aria-hidden="true"><use href="#again"/></svg></button>
+            <button id="run"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span>Run demo</span></button>
+          </div>
+        </div>
+        <div class="panes">
+          <section class="editor" aria-label="Example setup">
+            <div class="bar">
+              <h2><svg class="icon" aria-hidden="true"><use href="#file"/></svg>kitout.yaml</h2>
+              <button id="customize" aria-expanded="false" aria-controls="options"><svg class="icon" aria-hidden="true"><use href="#tune"/></svg><span>Customize</span></button>
+              <button class="square" data-copy="yaml" aria-label="Copy kitout.yaml" title="Copy kitout.yaml"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
+            </div>
+            <pre class="source" tabindex="0" aria-label="YAML configuration"><code id="yaml"></code></pre>
+            <fieldset id="options" hidden>
+              <legend class="sr"></legend>
+              <div id="choices"></div>
+              <p id="hint"></p>
+            </fieldset>
+            <div class="foot">
+              <span id="length"></span>
+              <span class="mobile" id="plan-size" role="status"></span>
+              <a class="link" href="https://github.com/vwall/kitout/blob/main/examples/kitout.yaml">Full example <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+            </div>
+          </section>
+          <section class="terminal" aria-label="Recorded CLI output">
+            <div class="bar">
+              <h2><svg class="icon" aria-hidden="true"><use href="#terminal"/></svg>Terminal</h2>
+              <div class="steps" role="group" aria-label="Choose a step">
+                <button data-step="0">Status</button>
+                <button data-step="1">Dry run</button>
+                <button data-step="2">Apply</button>
+                <button data-step="3">Run again</button>
               </div>
             </div>
-            <figcaption id="artifact-caption">
-              Apply rechecks state, makes the needed changes, and leaves a
-              readable result for every declared resource.
-            </figcaption>
-          </figure>
+            <div class="screen" tabindex="0" role="region" aria-label="Terminal results">
+              <div id="compact">
+                <pre class="command"><span aria-hidden="true">$</span> <code id="command"></code></pre>
+                <p id="caption"></p>
+                <ul id="results"></ul>
+              </div>
+              <pre id="raw" hidden></pre>
+            </div>
+            <div class="foot">
+              <strong id="summary" role="status"></strong>
+              <button id="toggle-log" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#log"/></svg><span>Full log</span></button>
+            </div>
+          </section>
         </div>
-      </section>
+      </div>
+      <noscript>
+        <h2>Try a dry run</h2>
+        <p>Enable JavaScript to customize and replay the examples, or view the <a class="link" href="https://github.com/vwall/kitout/blob/main/examples/kitout.yaml">full YAML example</a>.</p>
+        <pre>kitout apply --config kitout.yaml --dry-run</pre>
+      </noscript>
+      <p class="note"><svg class="icon" aria-hidden="true"><use href="#info"/></svg>Recorded CLI runs with simulated external tools. The demo makes no changes to your machine.</p>
+    </section>
 
-      <section id="install" class="install-section" aria-labelledby="install-title">
-        <div class="section-intro">
-          <h2 id="install-title">Install Kitout.</h2>
-          <p>
-            Homebrew is the shortest path. Build from source when you are
-            working on Kitout itself or want to inspect the code first.
-          </p>
+    <section id="install" class="guide">
+      <div>
+        <h2>Install Kitout</h2>
+        <p>Kitout is an open-source CLI for macOS. Install it with Homebrew or build it from source with Go.</p>
+        <a class="link" href="https://github.com/vwall/kitout/blob/main/docs/install/installation-and-distribution.md">Installation guide <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <div class="snippet">
+        <div role="group" aria-label="Install method" id="methods" hidden>
+          <button data-method="brew" aria-pressed="true">Homebrew</button>
+          <button data-method="source" aria-pressed="false">From source</button>
+          <button class="square" data-copy="brew" aria-label="Copy install commands" title="Copy install commands"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg></button>
         </div>
-        <div class="install-grid">
-          <div class="code-panel light-panel">
-            <div class="panel-bar">
-              <span>Homebrew</span>
-              <button
-                type="button"
-                aria-label="Copy Homebrew install commands"
-                data-copy-target="install-homebrew"
-              >
-                Copy
-              </button>
-            </div>
-            <pre><code id="install-homebrew">brew tap vwall/kitout
+        <pre id="brew"><code>brew tap vwall/kitout
 brew install kitout</code></pre>
-          </div>
-          <div class="code-panel light-panel">
-            <div class="panel-bar">
-              <span>Build from source</span>
-              <button
-                type="button"
-                aria-label="Copy source install command"
-                data-copy-target="install-source"
-              >
-                Copy
-              </button>
-            </div>
-            <pre><code id="install-source">git clone https://github.com/vwall/kitout.git
+        <pre id="source"><code>git clone https://github.com/vwall/kitout.git
 cd kitout
 go install ./cmd/kitout</code></pre>
-          </div>
-        </div>
-      </section>
-
-      <section id="commands" class="command-loop" aria-labelledby="commands-title">
-        <div class="section-intro">
-          <h2 id="commands-title">Your first Kitout run.</h2>
-          <p>
-            Initialize a config, check prerequisites, inspect current state,
-            preview planned changes, then apply when you are ready.
-          </p>
-        </div>
-        <ol class="runbook-list" aria-label="Recommended first-run sequence">
-          <li>
-            <span class="step-number">1</span>
-            <div>
-              <h3>Create the config</h3>
-              <p>
-                Create or reuse <code>./kitout.yaml</code> in the setup repo.
-              </p>
-            </div>
-            <code>kitout init</code>
-          </li>
-          <li>
-            <span class="step-number">2</span>
-            <div>
-              <h3>Check prerequisites</h3>
-              <p>Check macOS, Homebrew, Git, shell, config validity, and paths.</p>
-            </div>
-            <code>kitout doctor</code>
-          </li>
-          <li>
-            <span class="step-number">3</span>
-            <div>
-              <h3>Inspect current state</h3>
-              <p>See satisfied, missing, changed, skipped, and failed resources.</p>
-            </div>
-            <code>kitout status</code>
-          </li>
-          <li>
-            <span class="step-number">4</span>
-            <div>
-              <h3>Preview before apply</h3>
-              <p>Preview changes without filesystem writes or shell execution.</p>
-            </div>
-            <code>kitout apply --dry-run</code>
-          </li>
-          <li class="runbook-apply">
-            <span class="step-number">5</span>
-            <div>
-              <h3>Apply reviewed changes</h3>
-              <p>Recheck current state and apply only the resources that need work.</p>
-            </div>
-            <code>kitout apply</code>
-          </li>
-        </ol>
-        <p class="source-note">
-          Other config:
-          <code>--config /path/to/kitout.yaml</code>
-          ·
-          Detailed guide:
-          <a
-            href="https://github.com/vwall/kitout/blob/main/docs/setup/first-real-run.md"
-            >first real run</a
-          >
-        </p>
-      </section>
-
-      <section id="schema" class="schema-section" aria-labelledby="schema-title">
-        <div class="section-intro">
-          <h2 id="schema-title">YAML that explains itself.</h2>
-          <p>
-            A small config can describe the tools, files, repositories, and
-            safeguards that make a Mac feel like yours. Keep it in any setup
-            repository—dotfiles or otherwise. Relative paths resolve from the
-            folder containing the selected config, not from your shell's
-            working directory.
-          </p>
-        </div>
-        <div class="schema-grid">
-          <div class="code-panel starter-config-panel">
-            <div class="panel-bar">
-              <span>kitout.yaml</span>
-              <button
-                type="button"
-                aria-label="Copy starter config"
-                data-copy-target="starter-config"
-              >
-                Copy
-              </button>
-            </div>
-            <pre><code id="starter-config" class="syntax-yaml"><span class="yaml-key">version</span><span class="yaml-punct">:</span> <span class="yaml-number">1</span>
-
-<span class="yaml-section">brew</span><span class="yaml-punct">:</span>
-  <span class="yaml-key">packages</span><span class="yaml-punct">:</span>
-    <span class="yaml-dash">-</span> <span class="yaml-value">git</span>
-    <span class="yaml-dash">-</span> <span class="yaml-value">gh</span>
-    <span class="yaml-dash">-</span> <span class="yaml-value">asdf</span>
-  <span class="yaml-key">casks</span><span class="yaml-punct">:</span>
-    <span class="yaml-dash">-</span> <span class="yaml-value">font-monaspace-nf</span>
-
-<span class="yaml-section">asdf</span><span class="yaml-punct">:</span>
-  <span class="yaml-key">plugins</span><span class="yaml-punct">:</span>
-    <span class="yaml-dash">-</span> <span class="yaml-key">name</span><span class="yaml-punct">:</span> <span class="yaml-value">nodejs</span>
-      <span class="yaml-key">url</span><span class="yaml-punct">:</span> <span class="yaml-value">https://github.com/asdf-vm/asdf-nodejs.git</span>
-      <span class="yaml-key">versions</span><span class="yaml-punct">:</span>
-        <span class="yaml-dash">-</span> <span class="yaml-value">24.18.0</span>
-  <span class="yaml-key">tool_versions</span><span class="yaml-punct">:</span>
-    <span class="yaml-dash">-</span> <span class="yaml-key">path</span><span class="yaml-punct">:</span> <span class="yaml-value">~/.tool-versions</span>
-      <span class="yaml-key">tools</span><span class="yaml-punct">:</span>
-        <span class="yaml-key">nodejs</span><span class="yaml-punct">:</span> <span class="yaml-value">24.18.0</span>
-
-<span class="yaml-section">directories</span><span class="yaml-punct">:</span>
-  <span class="yaml-dash">-</span> <span class="yaml-value">~/code</span>
-  <span class="yaml-dash">-</span> <span class="yaml-value">~/.config</span>
-
-<span class="yaml-section">repos</span><span class="yaml-punct">:</span>
-  <span class="yaml-dash">-</span> <span class="yaml-key">path</span><span class="yaml-punct">:</span> <span class="yaml-value">~/code/example</span>
-    <span class="yaml-key">url</span><span class="yaml-punct">:</span> <span class="yaml-value">git@github.com:example/example.git</span>
-
-<span class="yaml-section">symlink_groups</span><span class="yaml-punct">:</span>
-  <span class="yaml-dash">-</span> <span class="yaml-key">source_root</span><span class="yaml-punct">:</span> <span class="yaml-value">./home</span>
-    <span class="yaml-key">target_root</span><span class="yaml-punct">:</span> <span class="yaml-string">"~"</span>
-    <span class="yaml-key">target_prefix</span><span class="yaml-punct">:</span> <span class="yaml-string">"."</span>
-    <span class="yaml-key">paths</span><span class="yaml-punct">:</span>
-      <span class="yaml-dash">-</span> <span class="yaml-value">zshrc</span>
-      <span class="yaml-dash">-</span> <span class="yaml-value">gitconfig</span>
-
-<span class="yaml-section">security</span><span class="yaml-punct">:</span>
-  <span class="yaml-key">filevault</span><span class="yaml-punct">:</span>
-    <span class="yaml-key">required</span><span class="yaml-punct">:</span> <span class="yaml-bool">true</span>
-  <span class="yaml-key">firewall</span><span class="yaml-punct">:</span>
-    <span class="yaml-key">enabled</span><span class="yaml-punct">:</span> <span class="yaml-bool">true</span></code></pre>
-          </div>
-          <aside class="config-consequences" aria-labelledby="consequences-title">
-            <div class="consequence-heading">
-              <h3 id="consequences-title">What Kitout does with it.</h3>
-              <p>
-                Each block becomes a state check before Kitout applies a
-                change.
-              </p>
-            </div>
-            <ol class="consequence-list">
-              <li>
-                <div class="consequence-key">
-                  <code>brew</code>
-                  <span>4 resources</span>
-                </div>
-                <p>
-                  Checks <code>git</code>, <code>gh</code>, <code>asdf</code>,
-                  and <code>font-monaspace-nf</code>. Installs only what is
-                  missing and leaves satisfied resources alone.
-                </p>
-              </li>
-              <li>
-                <div class="consequence-key">
-                  <code>asdf</code>
-                  <span>2 resources</span>
-                </div>
-                <p>
-                  Adds the <code>nodejs</code> plugin, installs Node
-                  <code>24.18.0</code>, and selects it in
-                  <code>~/.tool-versions</code>. On a fresh Mac, rerun after
-                  Homebrew installs <code>asdf</code>.
-                </p>
-              </li>
-              <li>
-                <div class="consequence-key">
-                  <code>directories + repos</code>
-                  <span>3 resources</span>
-                </div>
-                <p>
-                  Creates <code>~/code</code> and <code>~/.config</code> only
-                  when absent, then clones <code>example</code> if its path is
-                  missing. Existing repos are never pulled or overwritten.
-                </p>
-              </li>
-              <li>
-                <div class="consequence-key">
-                  <code>symlink_groups</code>
-                  <span>2 resources</span>
-                </div>
-                <p>
-                  Resolves <code>./home</code> beside <code>kitout.yaml</code>,
-                  then adds <code>.</code> once to the target paths for
-                  <code>zshrc</code> and <code>gitconfig</code>. Existing real
-                  files stay untouched because replacement is off by default.
-                </p>
-              </li>
-              <li>
-                <div class="consequence-key">
-                  <code>security</code>
-                  <span>2 resources</span>
-                </div>
-                <p>
-                  Checks FileVault before later changes. Firewall changes ask
-                  for confirmation; FileVault setup remains a manual step.
-                </p>
-              </li>
-            </ol>
-            <div class="consequence-summary" aria-label="Preview summary">
-              <div class="consequence-summary-heading">
-                <span>Preview summary</span>
-                <strong>13 resources checked</strong>
-              </div>
-              <ul>
-                <li>
-                  <span class="consequence-state is-satisfied">satisfied</span>
-                  <span>no action</span>
-                </li>
-                <li>
-                  <span class="consequence-state is-missing">missing</span>
-                  <span>planned change</span>
-                </li>
-                <li>
-                  <span class="consequence-state is-approval">approval</span>
-                  <span>asks first</span>
-                </li>
-              </ul>
-            </div>
-            <a
-              class="resource-explore"
-              href="https://github.com/vwall/kitout/blob/main/docs/config/config-spec.md"
-            >
-              Explore all resources
-              <span aria-hidden="true">→</span>
-            </a>
-          </aside>
-        </div>
-      </section>
-
-      <section id="output" class="output-section" aria-labelledby="output-title">
-        <div class="section-intro">
-          <h2 id="output-title">Every run stays inspectable.</h2>
-          <p>
-            Kitout uses the same plain language from the first check through
-            apply, so current state, planned work, completed changes, and
-            blockers remain easy to distinguish.
-          </p>
-        </div>
-        <div class="output-notes" aria-label="Command output guide">
-          <article>
-            <h3>Status names current state</h3>
-            <p>Every resource reports satisfied, missing, changed, skipped, or failed.</p>
-          </article>
-          <article>
-            <h3>Preview names planned work</h3>
-            <p>See the intended changes without filesystem writes or shell execution.</p>
-          </article>
-          <article>
-            <h3>Apply reports the result</h3>
-            <p>Only resources that need work are applied, and risky changes ask first.</p>
-          </article>
-          <article>
-            <h3>Doctor explains blockers</h3>
-            <p>Prerequisites fail early with a concrete next step instead of noisy checks.</p>
-          </article>
-        </div>
-        <ul class="safety-list" aria-label="Default safety rules">
-          <li>
-            <strong>shell</strong>
-            <span>Runs only commands explicitly listed in config.</span>
-          </li>
-          <li>
-            <strong>homebrew</strong>
-            <span>Is never auto-installed without an explicit choice.</span>
-          </li>
-          <li>
-            <strong>files</strong>
-            <span>Are never deleted or overwritten unless config allows it.</span>
-          </li>
-          <li>
-            <strong>config</strong>
-            <span>Ambiguous paths require an explicit choice.</span>
-          </li>
-        </ul>
-        <div class="recovery-strip" aria-label="Doctor recovery examples">
-          <div class="recovery-row">
-            <span>fail: Homebrew</span>
-            <code>Homebrew is not available</code>
-            <p>
-              fix: Install Homebrew, then rerun
-              <code>kitout doctor</code>.
-            </p>
-          </div>
-          <div class="recovery-row">
-            <span>fail: Path permissions</span>
-            <code>1 configured write target(s) may not be writable</code>
-            <p>
-              fix: Fix ownership or permissions for the listed paths, then rerun
-              <code>kitout doctor</code>.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="agents" class="agent-section" aria-labelledby="agents-title">
-        <div class="section-intro">
-          <h2 id="agents-title">Agent context, when you want it.</h2>
-          <p>
-            Agent guidance is optional. Add it to a setup repo when Codex or
-            another coding agent needs durable context without permission to
-            make hidden changes.
-          </p>
-        </div>
-        <div class="agent-grid">
-          <div class="agent-panels">
-            <div class="code-panel light-panel">
-              <div class="panel-bar">
-                <span>Optional agent setup</span>
-                <button
-                  type="button"
-                  aria-label="Copy agent setup commands"
-                  data-copy-target="agent-setup"
-                >
-                  Copy
-                </button>
-              </div>
-              <pre><code id="agent-setup">kitout init --agents
-kitout context
-kitout status --json
-kitout explain 'symlink:/Users/example/.zshrc'</code></pre>
-            </div>
-          </div>
-          <div class="agent-rules" aria-label="Agent workflow rules">
-            <article>
-              <span>context</span>
-              <p>Lists declared resources and safe commands without live checks.</p>
-            </article>
-            <article>
-              <span>json</span>
-              <p>Feeds stable status reports to agents and other tools.</p>
-            </article>
-            <article>
-              <span>approval</span>
-              <p>Real apply, shell resources, and risky changes stay human-approved.</p>
-            </article>
-          </div>
-        </div>
-        <p class="source-note">
-          Optional workflow:
-          <a
-            href="https://github.com/vwall/kitout/blob/main/docs/agents/agent-context.md"
-            >agent context guide</a
-          >
-          · Release:
-          <a href="https://github.com/vwall/kitout/releases/latest">latest release</a>
-        </p>
-      </section>
-
-      <section id="docs" class="docs-section" aria-labelledby="docs-title">
-        <div class="section-intro">
-          <h2 id="docs-title">Go deeper in the docs.</h2>
-          <p>
-            Follow the practical guides, read the complete command and config
-            references, or inspect the architecture behind each resource.
-          </p>
-        </div>
-        <div class="docs-grid" aria-label="Documentation map">
-          <article>
-            <h3>Start</h3>
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/setup/first-real-run.md"
-              >First real run</a
-            >
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/install/installation-and-distribution.md"
-              >Install and distribution</a
-            >
-            <a href="https://github.com/vwall/kitout/releases/latest"
-              >Latest release notes</a
-            >
-          </article>
-          <article>
-            <h3>Use</h3>
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/cli/cli-spec.md"
-              >CLI reference</a
-            >
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/config/config-spec.md"
-              >Config schema</a
-            >
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/agents/agent-context.md"
-              >Agent workflow</a
-            >
-          </article>
-          <article>
-            <h3>Extend carefully</h3>
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/runtime/resource-model.md"
-              >Resource model</a
-            >
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/architecture/architecture-overview.md"
-              >Architecture</a
-            >
-            <a
-              href="https://github.com/vwall/kitout/blob/main/docs/testing/test-strategy.md"
-              >Test strategy</a
-            >
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <span>Kitout is Mac-first, local-first, and written in Go.</span>
-      <a href="https://github.com/vwall/kitout">github.com/vwall/kitout</a>
-    </footer>
-
-    <div
-      class="visually-hidden"
-      role="status"
-      aria-live="polite"
-      aria-atomic="true"
-      data-copy-status
-    ></div>
-
-    <script>
-      const copyButtons = document.querySelectorAll(
-        "[data-copy-text], [data-copy-target]",
-      );
-      const copyStatus = document.querySelector("[data-copy-status]");
-
-      const announceCopyStatus = (message) => {
-        if (!copyStatus) return;
-
-        copyStatus.textContent = "";
-        window.requestAnimationFrame(() => {
-          copyStatus.textContent = message;
-        });
-      };
-
-      const writeClipboard = async (text) => {
-        if (navigator.clipboard && window.isSecureContext) {
-          try {
-            await Promise.race([
-              navigator.clipboard.writeText(text),
-              new Promise((_, reject) => {
-                window.setTimeout(
-                  () => reject(new Error("Clipboard request timed out")),
-                  800,
-                );
-              }),
-            ]);
-            return;
-          } catch {
-            /* Use the selectable textarea fallback below. */
-          }
-        }
-
-        const field = document.createElement("textarea");
-        field.value = text;
-        field.setAttribute("readonly", "");
-        field.style.position = "fixed";
-        field.style.inset = "0 auto auto 0";
-        field.style.opacity = "0";
-        document.body.append(field);
-        field.select();
-        const copied = document.execCommand("copy");
-        field.remove();
-
-        if (!copied) {
-          throw new Error("Clipboard copy is unavailable");
-        }
-      };
-
-      copyButtons.forEach((button) => {
-        const initialLabel = button.textContent.trim();
-        const initialAriaLabel = button.getAttribute("aria-label");
-        const statusSubject = (initialAriaLabel || initialLabel)
-          .replace(/^Copy\s+/i, "")
-          .replace(/^./, (character) => character.toUpperCase());
-
-        button.addEventListener("click", async () => {
-          const targetId = button.dataset.copyTarget;
-          const target = targetId ? document.getElementById(targetId) : null;
-          const text = button.dataset.copyText || target?.textContent || "";
-
-          try {
-            await writeClipboard(text.trim());
-            button.dataset.copyState = "copied";
-            button.textContent = "Copied";
-            if (initialAriaLabel) {
-              button.setAttribute(
-                "aria-label",
-                initialAriaLabel.replace(/^Copy\b/, "Copied"),
-              );
-            }
-            announceCopyStatus(`${statusSubject} copied.`);
-
-            window.setTimeout(() => {
-              delete button.dataset.copyState;
-              button.textContent = initialLabel;
-              if (initialAriaLabel) {
-                button.setAttribute("aria-label", initialAriaLabel);
-              }
-            }, 1600);
-          } catch {
-            button.dataset.copyState = "fallback";
-            button.textContent = "Copy unavailable";
-            if (initialAriaLabel) {
-              button.setAttribute(
-                "aria-label",
-                initialAriaLabel.replace(/^Copy\b/, "Copy unavailable for"),
-              );
-            }
-            announceCopyStatus(
-              `Could not copy ${statusSubject.toLowerCase()}. Select the text and copy it manually.`,
-            );
-
-            window.setTimeout(() => {
-              delete button.dataset.copyState;
-              button.textContent = initialLabel;
-              if (initialAriaLabel) {
-                button.setAttribute("aria-label", initialAriaLabel);
-              }
-            }, 2400);
-          }
-        });
-      });
-
-      const navMore = document.querySelector(".nav-more");
-
-      navMore?.addEventListener("click", (event) => {
-        if (event.target.closest(".nav-menu a")) {
-          navMore.removeAttribute("open");
-        }
-      });
-
-      document.addEventListener("click", (event) => {
-        if (navMore?.open && !navMore.contains(event.target)) {
-          navMore.removeAttribute("open");
-        }
-      });
-
-      document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && navMore?.open) {
-          navMore.removeAttribute("open");
-          navMore.querySelector("summary")?.focus();
-        }
-      });
-    </script>
-  </body>
+      </div>
+    </section>
+    <section class="guide" id="commands">
+      <div>
+        <h2>Your first run</h2>
+        <p>Run these commands one at a time in your setup repo. If you already have a kitout.yaml here, skip the first step. Review the plan before applying it.</p>
+        <a class="link" href="https://github.com/vwall/kitout/blob/main/docs/setup/first-real-run.md">First-run guide <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <ol class="workflow">
+        <li><code>kitout init</code>Customize the new <code>kitout.yaml</code> before continuing.</li>
+        <li><code>kitout doctor --config ./kitout.yaml</code>Check your config and prerequisites.</li>
+        <li><code>kitout status --config ./kitout.yaml</code>See what’s already in place.</li>
+        <li><code>kitout apply --config ./kitout.yaml --dry-run</code>Inspect the proposed changes.</li>
+        <li><code>kitout apply --config ./kitout.yaml</code>Recheck your setup and apply the changes.</li>
+      </ol>
+    </section>
+    <section class="guide" id="docs">
+      <div>
+        <h2>Documentation</h2>
+        <a class="link" href="https://github.com/vwall/kitout/tree/main/docs">Browse all docs <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <div class="questions">
+        <details>
+          <summary>What else can Kitout manage?<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p>You can also declare SSH keys, your login shell, system preferences, and security checks. A FileVault check, for example, reports whether disk encryption is enabled.</p>
+          <a class="link" href="https://github.com/vwall/kitout/blob/main/docs/config/config-spec.md">Configuration reference <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+        </details>
+        <details>
+          <summary>What happens to my existing files?<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p>Kitout skips resources that match. By default, a symlink won’t replace an existing regular file. Review <code>replace: true</code> settings and shell commands before applying a config.</p>
+          <a class="link" href="https://github.com/vwall/kitout/blob/main/docs/cli/cli-spec.md">CLI reference <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+        </details>
+        <details id="agents">
+          <summary>How do I use Kitout with a coding agent?<svg class="icon" aria-hidden="true"><use href="#chevron"/></svg></summary>
+          <p>Generate local guidance in <code>AGENTS.md</code> and give your agent the context and status output. Ask it to explain what needs work before approving any changes.</p>
+          <pre><code>kitout init --agents
+kitout context --config ./kitout.yaml
+kitout status --config ./kitout.yaml --json</code></pre>
+          <a class="link" href="https://github.com/vwall/kitout/blob/main/docs/agents/agent-context.md">Agent guide <svg class="icon" aria-hidden="true"><use href="#external"/></svg></a>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">
+    <a class="brand" href="#top"><img src="assets/launchpad/mark.svg" width="28" height="28" alt="">Kitout</a>
+    <a href="https://github.com/vwall/kitout/releases">Releases</a>
+    <a href="https://github.com/vwall/kitout">GitHub</a>
+  </footer>
+  <div class="toast" role="status"></div>
+</body>
 </html>
