@@ -170,6 +170,9 @@ string
 
 `asdf.plugins[].versions[]` and `asdf.tool_versions[].tools` values must be
 exact versions. `latest` is rejected because it makes status mutable over time.
+In `asdf.tool_versions[].tools`, each tool name and its single version must
+exclude whitespace and `#`. Kitout preserves fallback versions and comments
+already in the file.
 
 `ssh.keys[].type` must be `ed25519` in the first implementation. Kitout
 generates missing SSH keys with an empty passphrase so `apply` stays

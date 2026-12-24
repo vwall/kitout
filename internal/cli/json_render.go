@@ -73,32 +73,20 @@ type jsonDoctorReport struct {
 }
 
 type jsonAgentContext struct {
-	SchemaVersion    int                 `json:"schema_version"`
-	ConfigDir        string              `json:"config_dir"`
-	SafeCommands     []jsonAgentCommand  `json:"safe_commands"`
-	RequiresApproval []jsonAgentCommand  `json:"requires_approval"`
-	Resources        []jsonAgentResource `json:"resources"`
-	Guidance         []string            `json:"guidance"`
+	SchemaVersion    int                    `json:"schema_version"`
+	ConfigDir        string                 `json:"config_dir"`
+	SafeCommands     []agentCommand         `json:"safe_commands"`
+	RequiresApproval []agentCommand         `json:"requires_approval"`
+	Resources        []agentResourceSummary `json:"resources"`
+	Guidance         []string               `json:"guidance"`
 }
 
 type jsonAgentExplain struct {
-	Resource        jsonAgentResource  `json:"resource"`
-	Status          jsonPlanItem       `json:"status"`
-	Safety          jsonExplainSafety  `json:"safety"`
-	RelatedCommands []jsonAgentCommand `json:"related_commands"`
-	Guidance        []string           `json:"guidance"`
-}
-
-type jsonAgentCommand struct {
-	Command string `json:"command"`
-	Reason  string `json:"reason"`
-}
-
-type jsonAgentResource struct {
-	ResourceID string            `json:"resource_id"`
-	Type       string            `json:"type"`
-	Label      string            `json:"label"`
-	Details    map[string]string `json:"details,omitempty"`
+	Resource        agentResourceSummary `json:"resource"`
+	Status          jsonPlanItem         `json:"status"`
+	Safety          jsonExplainSafety    `json:"safety"`
+	RelatedCommands []agentCommand       `json:"related_commands"`
+	Guidance        []string             `json:"guidance"`
 }
 
 type jsonExplainSafety struct {
@@ -382,16 +370,16 @@ func jsonAgentContextFromCLI(report agentContextReport) *jsonAgentContext {
 	return &jsonAgentContext{
 		SchemaVersion:    report.SchemaVersion,
 		ConfigDir:        report.ConfigDir,
-		SafeCommands:     jsonAgentCommandsFromCLI(report.SafeCommands),
-		RequiresApproval: jsonAgentCommandsFromCLI(report.RequiresApproval),
-		Resources:        jsonAgentResourcesFromCLI(report.ManagedResources),
+		SafeCommands:     report.SafeCommands,
+		RequiresApproval: report.RequiresApproval,
+		Resources:        report.ManagedResources,
 		Guidance:         report.Guidance,
 	}
 }
 
 func jsonAgentExplainFromCLI(report agentExplainReport) *jsonAgentExplain {
 	return &jsonAgentExplain{
-		Resource: jsonAgentResourceFromCLI(report.Resource),
+		Resource: report.Resource,
 		Status: jsonPlanItem{
 			ResourceID: report.Item.ResourceID,
 			Type:       report.Item.Type,
@@ -407,36 +395,8 @@ func jsonAgentExplainFromCLI(report agentExplainReport) *jsonAgentExplain {
 			RequiresApproval: report.RiskyApply,
 			Reason:           report.ApprovalReason,
 		},
-		RelatedCommands: jsonAgentCommandsFromCLI(report.RelatedCommands),
+		RelatedCommands: report.RelatedCommands,
 		Guidance:        report.AgentGuidance,
-	}
-}
-
-func jsonAgentCommandsFromCLI(commands []agentCommand) []jsonAgentCommand {
-	items := make([]jsonAgentCommand, 0, len(commands))
-	for _, command := range commands {
-		items = append(items, jsonAgentCommand{
-			Command: command.Command,
-			Reason:  command.Reason,
-		})
-	}
-	return items
-}
-
-func jsonAgentResourcesFromCLI(resources []agentResourceSummary) []jsonAgentResource {
-	items := make([]jsonAgentResource, 0, len(resources))
-	for _, resource := range resources {
-		items = append(items, jsonAgentResourceFromCLI(resource))
-	}
-	return items
-}
-
-func jsonAgentResourceFromCLI(resource agentResourceSummary) jsonAgentResource {
-	return jsonAgentResource{
-		ResourceID: resource.ResourceID,
-		Type:       resource.Type,
-		Label:      resource.Label,
-		Details:    resource.Details,
 	}
 }
 

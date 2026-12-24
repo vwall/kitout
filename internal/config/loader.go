@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"gopkg.in/yaml.v3"
+	"go.yaml.in/yaml/v4"
 )
 
 // DefaultPath is the default Kitout config file location.
@@ -159,7 +159,13 @@ func LoadFile(path string) (LoadedConfig, error) {
 	}
 	warnings := Warnings(cfg)
 
-	cfg = resolveResourcePaths(filepath.Dir(resolvedPath), cfg)
+	// An explicit --config may be relative. Symlink contents and target
+	// comparisons must use the same absolute paths as an implicit config.
+	baseDir, err := filepath.Abs(filepath.Dir(resolvedPath))
+	if err != nil {
+		return LoadedConfig{}, fmt.Errorf("resolve config directory: %w", err)
+	}
+	cfg = resolveResourcePaths(baseDir, cfg)
 	if err := Validate(cfg); err != nil {
 		return LoadedConfig{}, err
 	}

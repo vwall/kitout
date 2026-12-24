@@ -2,6 +2,38 @@
 
 ## Unreleased
 
+## 2.8.0 - Safer file handling and faster setup checks
+
+### Changed
+
+- Kitout reuses Homebrew and asdf checks during planning, streams file copies,
+  and compares large files in bounded chunks.
+- Failed commands that change your Mac retain the last 64 KiB of each output
+  stream for diagnostics. Use `--verbose` to see the full output as it runs.
+- Kitout rejects extra YAML documents, conflicting write targets, overlapping
+  copy paths, and positional arguments to `apply`.
+- Source builds now require Go 1.27.5 or later and use `go.yaml.in/yaml/v4`
+  v4.0.0. The config format remains at `version: 1`.
+
+### Fixed
+
+- Resolved resource paths consistently when passing a relative `--config`
+  path, including symlink sources and conflicting write targets.
+- Prevented symlink replacement from removing its own source.
+- Checked Git work tree roots and the stored types of macOS defaults when
+  deciding whether resources match the config.
+- Fixed Homebrew checks that could report packages as missing or up to date
+  after a command failed. Kitout now queries tap-qualified casks by full name.
+- Made `.tool-versions` updates preserve fallback versions and comments and
+  match asdf's first entry for each tool. Kitout now rejects whitespace and
+  `#` in tool names and versions under `asdf.tool_versions[].tools`.
+- Made `-h` and `--help` print help to stdout and exit successfully.
+
+### Documentation
+
+- Added [interactive examples](https://vwall.github.io/kitout/) with editable
+  scenarios and recorded dry runs.
+
 ## 2.7.0 - Grouped symlink target prefixes
 
 Kitout 2.7.0 adds optional target prefixes for grouped symlinks, making it

@@ -23,16 +23,14 @@ func BuildUncached(cfg config.Config, runner platform.Runner) []engine.Resource 
 
 func build(cfg config.Config, runner platform.Runner, batchPlanning bool) []engine.Resource {
 	resources := make([]engine.Resource, 0, resourceCount(cfg))
+	brewInstalled := newBrewInstalledCache(runner)
 	brewOutdated := newBrewOutdatedCache(runner)
+	caskInstalled := newCaskInstalledCache(runner)
 	caskOutdated := newCaskOutdatedCache(runner)
 	asdfInventory := newASDFPlanningInventory(runner)
 	var brewTapInstalled brewTapInstalledChecker = newDirectBrewTapInstalledChecker(runner)
-	var brewInstalled brewInstalledChecker = newDirectBrewInstalledChecker(runner)
-	var caskInstalled caskInstalledChecker = newDirectCaskInstalledChecker(runner)
 	if batchPlanning {
 		brewTapInstalled = newBrewTapInstalledCache(runner)
-		brewInstalled = newBrewInstalledCache(runner)
-		caskInstalled = newCaskInstalledCache(runner)
 	}
 
 	if requiredSettingEnabled(cfg.Security.FileVault) {
@@ -48,12 +46,9 @@ func build(cfg config.Config, runner platform.Runner, batchPlanning bool) []engi
 		resources = append(resources, newBrewTap(name, runner, brewTapInstalled))
 	}
 	for _, name := range cfg.Brew.Packages {
-		installed := brewInstalled
+		var installed brewInstalledChecker = brewInstalled
 		var outdated brewOutdatedChecker = brewOutdated
-		if !batchPlanning {
-			outdated = newDirectBrewOutdatedChecker(runner)
-		}
-		if isFullyQualifiedBrewFormula(name) {
+		if !batchPlanning || isFullyQualifiedBrewName(name) {
 			installed = newDirectBrewInstalledChecker(runner)
 			outdated = newDirectBrewOutdatedChecker(runner)
 		}
@@ -76,11 +71,13 @@ func build(cfg config.Config, runner platform.Runner, batchPlanning bool) []engi
 		resources = append(resources, NewASDFToolVersions(item.Path, item.Tools))
 	}
 	for _, name := range cfg.Brew.Casks {
+		var installed caskInstalledChecker = caskInstalled
 		var outdated caskOutdatedChecker = caskOutdated
-		if !batchPlanning {
+		if !batchPlanning || isFullyQualifiedBrewName(name) {
+			installed = newDirectCaskInstalledChecker(runner)
 			outdated = newDirectCaskOutdatedChecker(runner)
 		}
-		resources = append(resources, newCask(name, runner, caskInstalled, outdated))
+		resources = append(resources, newCask(name, runner, installed, outdated))
 	}
 	for _, path := range cfg.Directories {
 		resources = append(resources, NewDirectory(path))
@@ -166,7 +163,8 @@ func configuredFirewallCount(firewall *config.Firewall) int {
 	return count
 }
 
-func isFullyQualifiedBrewFormula(name string) bool {
+// Batch inventories can omit the tap prefix, so query qualified names directly.
+func isFullyQualifiedBrewName(name string) bool {
 	return strings.Count(strings.Trim(name, "/"), "/") >= 2
 }
 

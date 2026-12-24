@@ -60,13 +60,12 @@ func (app application) runUpgrade(args []string, opts globalOptions) int {
 	stdout, stderr := app.stdout, app.stderr
 	var upgradeOpts upgradeOptions
 	fs := flag.NewFlagSet("upgrade", flag.ContinueOnError)
-	fs.SetOutput(stderr)
 	addGlobalFlags(fs, &opts)
 	fs.BoolVar(&upgradeOpts.dryRun, "dry-run", upgradeOpts.dryRun, "Show planned upgrades without applying them")
 	fs.StringVar(&upgradeOpts.only, "only", upgradeOpts.only, "Limit upgrades to brew or cask")
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 
 	targets := fs.Args()

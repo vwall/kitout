@@ -388,15 +388,20 @@ func (resource ASDFToolVersionsResource) validate() error {
 	return nil
 }
 
+func toolVersionFields(line string) []string {
+	entry, _, _ := strings.Cut(line, "#")
+	return strings.Fields(entry)
+}
+
 func parseToolVersions(contents string) map[string]string {
 	tools := make(map[string]string)
 	for _, line := range strings.Split(contents, "\n") {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
+		fields := toolVersionFields(line)
+		if len(fields) < 2 {
 			continue
 		}
-		fields := strings.Fields(trimmed)
-		if len(fields) >= 2 {
+		// asdf uses the first matching entry, as does updateToolVersions.
+		if _, seen := tools[fields[0]]; !seen {
 			tools[fields[0]] = fields[1]
 		}
 	}
@@ -421,12 +426,13 @@ func updateToolVersions(contents string, desired map[string]string) string {
 			continue
 		}
 
-		fields := strings.Fields(strings.TrimSpace(line))
-		if len(fields) >= 1 && !strings.HasPrefix(strings.TrimSpace(line), "#") {
+		fields := toolVersionFields(line)
+		if len(fields) >= 2 {
 			if version, ok := remaining[fields[0]]; ok {
-				updated = append(updated, fields[0]+" "+version)
+				// Replace only the primary version, preserving fallbacks and comments.
+				end := strings.Index(line, fields[0]) + len(fields[0])
+				line = line[:end] + strings.Replace(line[end:], fields[1], version, 1)
 				delete(remaining, fields[0])
-				continue
 			}
 		}
 		updated = append(updated, line)

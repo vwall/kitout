@@ -72,17 +72,13 @@ outdated. Kitout reports an advisory such as `formula update available for git`
 with a `kitout upgrade brew:git` or manual `brew upgrade git` fix, but it does
 not treat the resource as drift from config.
 
-Kitout batches Homebrew installed and outdated checks for resources built from
-the same config, so `kitout status` and `kitout apply --dry-run` inspect each
-formula list once instead of running one `brew list` and one `brew outdated`
-command per package. During real apply execution, Kitout uses fresh uncached
-resource checks before mutating so planning state cannot go stale.
+Kitout checks each formula list once per plan. It queries tap-qualified names
+such as `owner/repo/formula` individually because the lists can omit the tap
+prefix. Kitout checks each formula again before installing or upgrading it.
 
-Some Homebrew versions return exit code 1 from `brew outdated` when no formula
-has an available update. Treat that as satisfied when the command output does
-not list the formula.
-
-Failed when Homebrew is unavailable or the command errors unexpectedly.
+If the installed list fails, Kitout marks the affected checks as failed and
+skips installation. If the update list fails, installed formulae stay satisfied
+with a warning in `status`, and `upgrade` reports the failed check.
 
 ## Apply
 

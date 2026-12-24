@@ -292,6 +292,20 @@ func TestValidateRejectsASDFLatestVersions(t *testing.T) {
 	assertValidationError(t, err, "asdf.tool_versions[0].tools[ruby]", "must be an exact version, not latest")
 }
 
+func TestValidateRejectsASDFToolVersionFieldSeparators(t *testing.T) {
+	cfg := Config{Version: CurrentVersion, ASDF: ASDF{
+		ToolVersions: []ASDFToolVersion{{Path: "~/.tool-versions", Tools: map[string]string{
+			"ruby":    "3.3.0 system",
+			"python":  "3.12.8#comment",
+			"node js": "22.0.0",
+		}}},
+	}}
+	err := Validate(cfg)
+	assertValidationError(t, err, "asdf.tool_versions[0].tools[ruby]", "must be one version without whitespace or #")
+	assertValidationError(t, err, "asdf.tool_versions[0].tools[python]", "must be one version without whitespace or #")
+	assertValidationError(t, err, "asdf.tool_versions[0].tools[node js]", "tool name must not contain whitespace or #")
+}
+
 func TestValidateRejectsUnsupportedMacOSDefaultType(t *testing.T) {
 	cfg := Config{
 		Version: CurrentVersion,

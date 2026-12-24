@@ -25,6 +25,41 @@ func TestSymlinkStatusSatisfiedWhenTargetPointsToSource(t *testing.T) {
 	expectStatus(t, result, resource.ID(), symlinkType, engine.StateSatisfied, "symlink is correct")
 }
 
+func TestSymlinkStatusAcceptsEquivalentRelativeLink(t *testing.T) {
+	dir := t.TempDir()
+	target := filepath.Join(dir, ".zshrc")
+	if err := os.Symlink("zshrc", target); err != nil {
+		t.Fatal(err)
+	}
+	resource := NewSymlink(filepath.Join(dir, "zshrc"), target, false)
+	result, err := resource.Status(t.Context())
+	if err != nil || result.State != engine.StateSatisfied {
+		t.Fatalf("expected the relative link to be satisfied, got %+v, %v", result, err)
+	}
+}
+
+func TestSymlinkStatusChecksRelativeLinkBeforeCleaningParentTraversal(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "zshrc")
+	if err := os.WriteFile(source, []byte("expected"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, ".zshrc")
+	if err := os.Symlink("nested/../zshrc", target); err != nil {
+		t.Fatal(err)
+	}
+	resource := NewSymlink(source, target, false)
+	if result, err := resource.Status(t.Context()); err != nil || result.State != engine.StateChanged {
+		t.Fatalf("expected broken link to need repair, got %+v, %v", result, err)
+	}
+	if err := os.Mkdir(filepath.Join(dir, "nested"), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if result, err := resource.Status(t.Context()); err != nil || result.State != engine.StateSatisfied {
+		t.Fatalf("expected working link to be satisfied, got %+v, %v", result, err)
+	}
+}
+
 func TestSymlinkStatusMissingWhenTargetDoesNotExist(t *testing.T) {
 	source := filepath.Join(t.TempDir(), "source")
 	target := filepath.Join(t.TempDir(), "target")
@@ -147,6 +182,34 @@ func TestSymlinkApplyReplacesTargetWhenAllowed(t *testing.T) {
 	}
 	if link != source {
 		t.Fatalf("Readlink = %q, want %q", link, source)
+	}
+}
+
+func TestSymlinkApplyNeverReplacesItsOwnSource(t *testing.T) {
+	dir := t.TempDir()
+	source := filepath.Join(dir, "source")
+	if err := os.WriteFile(source, []byte("original"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(dir, "alias")
+	if err := os.Symlink(dir, alias); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(source, link); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{source, filepath.Join(alias, "source"), link} {
+		resource := NewSymlink(path, source, true)
+		if status, _ := resource.Status(t.Context()); status.State != engine.StateFailed {
+			t.Fatalf("expected failed status for %q, got %+v", path, status)
+		}
+		if result, err := resource.Apply(t.Context()); err == nil || result.Changed {
+			t.Fatalf("expected replacement to fail for %q, got %+v, %v", path, result, err)
+		}
+		if data, err := os.ReadFile(source); err != nil || string(data) != "original" {
+			t.Fatalf("source changed after apply: %q, %v", data, err)
+		}
 	}
 }
 

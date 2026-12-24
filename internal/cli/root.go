@@ -1,6 +1,7 @@
 package cli
 
 import (
+	"bytes"
 	"context"
 	"flag"
 	"fmt"
@@ -47,11 +48,11 @@ func RunContext(ctx context.Context, args []string, stdin io.Reader, stdout, std
 func (app application) run(args []string) int {
 	var opts globalOptions
 	fs := flag.NewFlagSet("kitout", flag.ContinueOnError)
-	fs.SetOutput(app.stderr)
+	fs.Usage = func() { printRootHelp(fs.Output()) }
 	addGlobalFlags(fs, &opts)
 
-	if err := fs.Parse(args); err != nil {
-		return exitValidation
+	if code, done := app.parseFlags(fs, args); done {
+		return code
 	}
 
 	remainingArgs := fs.Args()
@@ -88,6 +89,22 @@ func (app application) run(args []string) int {
 		fmt.Fprintf(app.stderr, "kitout: unknown command %q\n\n", remainingArgs[0])
 		printRootHelp(app.stderr)
 		return exitValidation
+	}
+}
+
+func (app application) parseFlags(fs *flag.FlagSet, args []string) (code int, done bool) {
+	// flag writes usage before Parse tells us whether the user requested help.
+	var output bytes.Buffer
+	fs.SetOutput(&output)
+	switch fs.Parse(args) {
+	case nil:
+		return exitOK, false
+	case flag.ErrHelp:
+		output.WriteTo(app.stdout)
+		return exitOK, true
+	default:
+		output.WriteTo(app.stderr)
+		return exitValidation, true
 	}
 }
 
